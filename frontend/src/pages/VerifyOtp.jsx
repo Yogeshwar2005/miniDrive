@@ -19,7 +19,7 @@ const VerifyOtp = () => {
     const user = { email: email, otp: otp };
 
     try {
-      const res = await fetch("http://localhost:3000/verify-otp", {
+      const res = await fetch("http://localhost:3000/otp/verify-otp", {
         method: "POST",
         body: JSON.stringify(user),
         headers: {
@@ -32,6 +32,9 @@ const VerifyOtp = () => {
         console.log(data);
         toast.success("OTP verified");
         delete data.user.password;
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("loggedInUser", JSON.stringify(data.user));
+
         navigate("/dashboard");
       } else {
         const data = await res.json();

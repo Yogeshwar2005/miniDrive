@@ -62,7 +62,7 @@ const Register = () => {
     const user = { fname, lname, email, age, phoneNumber, password };
 
     try {
-      const res = await fetch("http://localhost:3000/register", {
+      const res = await fetch("http://localhost:3000/users/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -6,6 +6,7 @@ import { jwtDecode } from "jwt-decode";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
 
   const navigate = useNavigate();
   useEffect(() => {
@@ -24,7 +25,7 @@ const Login = () => {
         navigate("/login");
       }
     }
-  }, []); 
+  }, []);
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -34,9 +35,9 @@ const Login = () => {
     }
 
     const user = { email, password };
-
+    setSendingOtp(true);
     try {
-      const res = await fetch("http://localhost:3000/login", {
+      const res = await fetch("http://localhost:3000/users/login", {
         method: "POST",
         body: JSON.stringify(user),
         headers: {
@@ -48,10 +49,7 @@ const Login = () => {
         const data = await res.json();
         toast.success("OTP sent");
         localStorage.setItem("email", email);
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("loggedInUser", JSON.stringify(data.user));
 
-        //console.log(data.token);
         navigate("/verify-otp");
       } else {
         const data = await res.json();
@@ -60,6 +58,8 @@ const Login = () => {
     } catch (error) {
       console.error("Login failed:", error);
       toast.error("Error connecting to server");
+    } finally {
+      setSendingOtp(false);
     }
   };
 
@@ -74,6 +74,7 @@ const Login = () => {
             name="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={sendingOtp}
           />
         </div>
 
@@ -87,13 +88,19 @@ const Login = () => {
             name="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={sendingOtp}
           />
         </div>
 
         <br />
 
         <div className="buttons">
-          <input className="btn" type="submit" value="Login" />
+          <input
+            className="btn"
+            type="submit"
+            value={sendingOtp ? "Sending OTP..." : "Login"}
+            disabled={sendingOtp}
+          />
           <Link className="link-btn" to="/">
             Back
           </Link>

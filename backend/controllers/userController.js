@@ -10,7 +10,7 @@ export const registerUser = async (req, res) => {
   try {
     const users = await pool.query(
       `SELECT * FROM USERS WHERE email=$1 OR phonenumber=$2`,
-      [user.email, user.phoneNumber]
+      [user.email, user.phoneNumber],
     );
     if (users.rows.length !== 0) {
       res.status(401).json({ error: "User already exists" });
@@ -25,7 +25,7 @@ export const registerUser = async (req, res) => {
         user.phoneNumber,
         hashedPassword,
         user.email,
-      ]
+      ],
     );
 
     res
@@ -51,41 +51,26 @@ export const loginUser = async (req, res) => {
     }
     const isValid = await bcrypt.compare(password, result.rows[0].password);
     if (!isValid) {
-      console.log("wrong password");
       res.status(401).json({ error: "wrong password" });
       return;
     }
 
-    try {
-      const user = result.rows[0];
+    const user = result.rows[0];
 
-      try {
-        await sendOTP(email);
-        console.log("OTP sent succesfully");
-      } catch (error) {
-        console.log("Could not send otp");
-        res.status(500).json({ message: "could not send otp" });
-        return;
-      }
-      const token = jwt.sign(
-        { id: user.id, email: user.email },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN }
-      );
-      //console.log(token);
-      delete result.rows[0].password;
-      res.status(200).json({
-        user: user,
-        token: token,
-        message: " otp sent succesfully",
-      });
-      return;
+    try {
+      await sendOTP(email);
     } catch (error) {
       res.status(500).json({ message: "could not send otp" });
       return;
     }
+
+    res.status(200).json({
+      message: "OTP sent succesfully",
+      email: user.email,
+    });
+    return;
   } catch (error) {
-    console.log("Error pooling");
+    console.log("Login failed");
     res.status(500).json({ error: error });
   }
 };
