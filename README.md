@@ -10,33 +10,6 @@ A Google Drive-style secure file management app: hierarchical folders, file uplo
 - Passwords hashed with bcrypt
 - Per-user data isolation - every query is scoped to the authenticated owner
 
-## Tech Stack
-
-**Frontend:** React 19, React Router, Vite, react-hot-toast, jwt-decode
-**Backend:** Node.js, Express 5, PostgreSQL (`pg`), JWT (`jsonwebtoken`), bcrypt, Nodemailer
-
-## Repository Structure
-
-```
-.
-├── backend/
-│   ├── index.js               # Express app entry point, route mounting
-│   ├── db/pool.js              # PostgreSQL connection pool
-│   ├── middleware/auth.js      # JWT verification middleware
-│   ├── controllers/
-│   │   ├── userController.js   # Register, login (triggers OTP)
-│   │   ├── otpController.js    # OTP generation, in-memory store, verification
-│   │   ├── fileController.js   # Upload, list, move, delete files
-│   │   └── folderController.js # Create, rename, delete folders; folder tree/path
-│   └── routes/                 # Route definitions per resource
-├── frontend/
-│   └── src/
-│       ├── pages/               # Home, Login, Register, VerifyOtp, Dashboard
-│       ├── components/FolderTree.jsx  # Recursive folder/file tree UI
-│       └── App.jsx              # Router setup
-├── package.json                 # Backend deps (see note below)
-└── frontend/package.json        # Frontend deps (see note below)
-```
 
 ## Setup
 
@@ -58,7 +31,7 @@ npm install           # installs the rest of the frontend deps (react, vite, etc
 
 ### Database
 
-No schema/migration file is committed to the repo. Create the following tables manually before running the backend (inferred from the queries in `controllers/`):
+No schema/migration file is committed to the repo. Create the following tables manually before running the backend:
 
 ```sql
 CREATE TABLE users (
