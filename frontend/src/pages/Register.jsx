@@ -99,7 +99,7 @@ const Register = () => {
             <div className="label-input" key={name}>
               <label htmlFor={name}>{label}: </label>
               <input
-                type={name.includes("password") ? "password" : "text"}
+                type={name.includes("password") || name.includes("Password") ? "password" : "text"}
                 name={name}
                 id={name}
                 value={form[name]}
