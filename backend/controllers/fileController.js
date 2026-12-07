@@ -5,6 +5,17 @@ export const uploadFile = async (req, res) => {
   const ownerId = req.user.id;
 
   try {
+    if (file.folderId) {
+      const folder = await pool.query(
+        `SELECT id FROM folders WHERE id = $1 AND owner_id = $2`,
+        [file.folderId, ownerId],
+      );
+
+      if (!folder.rows.length) {
+        return res.status(404).json({ error: "Destination folder not found" });
+      }
+    }
+
     const result = await pool.query(
       `INSERT INTO files(owner_id, folder_id, name, size, type, uploaddate, content) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
       [
